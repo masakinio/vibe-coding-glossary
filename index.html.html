@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vibe Coding 図鑑</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f3f4f6; color: #1e1b4b; min-height: 100vh; }
+
+    header { background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 50%, #ede9fe 100%); padding: 2rem 1.5rem 0; text-align: center; border-bottom: 1px solid #c4b5fd; }
+    header .inner { margin-bottom: 1.5rem; }
+    header h1 { font-size: 1.8rem; font-weight: 700; background: linear-gradient(90deg, #7c3aed, #4f46e5, #7c3aed); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.3rem; }
+    header p { color: #6b7280; font-size: 0.88rem; }
+
+    /* Tabs in header */
+    .tab-nav { display: flex; justify-content: center; gap: 0.25rem; padding: 0 1.5rem; }
+    .tab-btn { padding: 0.6rem 1.4rem; border: 1px solid #c4b5fd; border-bottom: none; border-radius: 10px 10px 0 0; background: transparent; color: #6b7280; cursor: pointer; font-size: 0.88rem; transition: all 0.2s; }
+    .tab-btn:hover { background: #ede9fe; color: #1e1b4b; }
+    .tab-btn.active { background: #ffffff; color: #7c3aed; border-color: #7c3aed; font-weight: 600; }
+
+    /* Panels */
+    .panel { display: none; max-width: 960px; margin: 0 auto; padding: 1.5rem; }
+    .panel.active { display: block; }
+
+    /* Controls */
+    .controls { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .search-wrap { flex: 1; min-width: 200px; position: relative; }
+    .search-wrap input { width: 100%; padding: 0.6rem 1rem 0.6rem 2.4rem; background: #ffffff; border: 1px solid #c4b5fd; border-radius: 8px; color: #1e1b4b; font-size: 0.88rem; outline: none; transition: border-color 0.2s; }
+    .search-wrap input::placeholder { color: #9ca3af; }
+    .search-wrap input:focus { border-color: #7c3aed; box-shadow: 0 0 0 2px rgba(124,58,237,.15); }
+    .search-wrap::before { content: '🔍'; position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%); font-size: 0.8rem; }
+    .filter-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+    .ftag { padding: 0.4rem 0.85rem; border-radius: 20px; border: 1px solid #c4b5fd; background: transparent; color: #6b7280; cursor: pointer; font-size: 0.78rem; transition: all 0.2s; }
+    .ftag:hover { background: #ede9fe; color: #1e1b4b; }
+    .ftag.active { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+    .stat { color: #9ca3af; font-size: 0.78rem; margin-bottom: 1rem; }
+
+    /* Badges */
+    .badge { padding: 0.15rem 0.5rem; border-radius: 20px; font-size: 0.66rem; font-weight: 700; white-space: nowrap; }
+    .b-ai      { background: #dbeafe; color: #1d4ed8; }
+    .b-tool    { background: #dcfce7; color: #15803d; }
+    .b-prompt  { background: #fae8ff; color: #a21caf; }
+    .b-concept { background: #ffedd5; color: #c2410c; }
+    .b-model   { background: #e0e7ff; color: #4338ca; }
+    .b-layout  { background: #e0f2fe; color: #0369a1; }
+    .b-spacing { background: #d1fae5; color: #065f46; }
+    .b-display  { background: #f3e8ff; color: #7e22ce; }
+    .b-frontend { background: #ccfbf1; color: #0f766e; }
+    .b-backend  { background: #fef9c3; color: #a16207; }
+    .b-ux       { background: #fce7f3; color: #be185d; }
+    .b-growth   { background: #fee2e2; color: #b91c1c; }
+
+    /* ── TAB 1: 用語リスト ────────────────── */
+    .term-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 0.9rem; }
+    .term-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
+    .term-card:hover { transform: translateY(-2px); border-color: #7c3aed; box-shadow: 0 8px 24px rgba(124,58,237,.12); }
+    .tc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.4rem; }
+    .tc-head h3 { font-size: 1rem; font-weight: 700; color: #6d28d9; }
+    .tc-en { font-size: 0.75rem; color: #9ca3af; font-style: italic; margin-bottom: 0.6rem; }
+    .term-card p { font-size: 0.875rem; color: #374151; line-height: 1.6; }
+
+    /* ── TAB 2: ビジュアルUI図鑑 ──────────── */
+    .ui-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1rem; }
+    .ui-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
+    .ui-card:hover { transform: translateY(-2px); border-color: #7c3aed; box-shadow: 0 8px 24px rgba(124,58,237,.12); }
+    .ui-preview { background: #f9fafb; padding: 1.25rem; display: flex; align-items: center; justify-content: center; min-height: 90px; border-bottom: 1px solid #e5e7eb; flex-wrap: wrap; gap: 0.5rem; }
+    .ui-body { padding: 20px; }
+    .ui-body h3 { font-size: 1rem; font-weight: 700; color: #6d28d9; margin-bottom: 0.15rem; }
+    .ui-body .en { font-size: 0.75rem; color: #9ca3af; font-style: italic; margin-bottom: 0.6rem; }
+    .ui-body p { font-size: 0.875rem; color: #374151; line-height: 1.6; margin-bottom: 0.75rem; }
+    .prompt-box { background: #f5f3ff; border: 1px solid #c4b5fd; border-radius: 12px; padding: 12px; font-size: 0.875rem; color: #6d28d9; margin-bottom: 0.65rem; }
+    .prompt-box em { display: block; color: #8b5cf6; font-size: 0.75rem; font-style: normal; margin-bottom: 0.35rem; }
+    .related { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .rtag { padding: 6px 10px; background: #ede9fe; border-radius: 999px; font-size: 0.75rem; color: #6d28d9; }
+
+    /* Demo UI parts */
+    .d-btn { padding: 0.42rem 1rem; border-radius: 7px; border: none; cursor: pointer; font-size: 0.8rem; font-weight: 500; }
+    .d-btn-p  { background: #7c3aed; color: #fff; }
+    .d-btn-s  { background: transparent; border: 1px solid #7c3aed; color: #7c3aed; }
+    .d-btn-d  { background: #dc2626; color: #fff; }
+    .d-btn-g  { background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb; }
+    .d-card   { background: #f5f3ff; border-radius: 9px; padding: 0.7rem 0.9rem; min-width: 150px; border: 1px solid #e5e7eb; }
+    .d-card-t { font-size: 0.78rem; color: #7c3aed; font-weight: 600; margin-bottom: 0.3rem; }
+    .d-card-b { font-size: 0.7rem; color: #4b5563; }
+    .d-input  { background: #ffffff; border: 1px solid #c4b5fd; border-radius: 6px; padding: 0.38rem 0.7rem; color: #1e1b4b; font-size: 0.8rem; width: 140px; outline: none; }
+    .d-badge-ok   { background: #dcfce7; color: #15803d; padding: 0.18rem 0.55rem; border-radius: 20px; font-size: 0.7rem; }
+    .d-badge-warn { background: #ffedd5; color: #c2410c; padding: 0.18rem 0.55rem; border-radius: 20px; font-size: 0.7rem; }
+    .d-badge-info { background: #dbeafe; color: #1d4ed8; padding: 0.18rem 0.55rem; border-radius: 20px; font-size: 0.7rem; }
+    .d-badge-err  { background: #fee2e2; color: #dc2626; padding: 0.18rem 0.55rem; border-radius: 20px; font-size: 0.7rem; }
+    .d-toggle { width: 38px; height: 20px; border-radius: 10px; position: relative; }
+    .d-toggle-on  { background: #7c3aed; }
+    .d-toggle-off { background: #d1d5db; }
+    .d-toggle::after { content: ''; position: absolute; width: 14px; height: 14px; background: #fff; border-radius: 50%; top: 3px; transition: left 0.2s; }
+    .d-toggle-on::after  { left: 21px; }
+    .d-toggle-off::after { left: 3px; }
+    .d-prog { width: 150px; background: #e5e7eb; border-radius: 10px; height: 7px; overflow: hidden; }
+    .d-prog-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, #7c3aed, #60a5fa); }
+    .d-avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.82rem; }
+    .d-av1 { background: linear-gradient(135deg,#7c3aed,#60a5fa); color:#fff; }
+    .d-av2 { background: linear-gradient(135deg,#059669,#10b981); color:#fff; }
+    .d-av3 { background: linear-gradient(135deg,#dc2626,#f97316); color:#fff; }
+    .d-nav { background: #f3f4f6; border-radius: 7px; padding: 0.3rem; display: flex; gap: 0.2rem; }
+    .d-nav-i { padding: 0.28rem 0.65rem; border-radius: 5px; font-size: 0.73rem; color: #6b7280; }
+    .d-nav-i.on { background: #7c3aed; color: #fff; }
+    .d-alert-ok  { background: #dcfce7; border-left: 3px solid #4ade80; border-radius: 5px; padding: 0.45rem 0.7rem; font-size: 0.75rem; color: #15803d; max-width: 190px; }
+    .d-alert-err { background: #fee2e2; border-left: 3px solid #f87171; border-radius: 5px; padding: 0.45rem 0.7rem; font-size: 0.75rem; color: #dc2626; max-width: 190px; }
+    .d-tt-wrap { position: relative; display: inline-block; }
+    .d-tt-tgt { background: #ede9fe; color: #7c3aed; padding: 0.28rem 0.7rem; border-radius: 6px; font-size: 0.78rem; cursor: help; }
+    .d-tt { position: absolute; bottom: 130%; left: 50%; transform: translateX(-50%); background: #1e1b4b; color: #f9fafb; padding: 0.22rem 0.55rem; border-radius: 5px; font-size: 0.7rem; white-space: nowrap; }
+    .d-tt::after { content:''; position:absolute; top:100%; left:50%; transform:translateX(-50%); border:5px solid transparent; border-top-color:#1e1b4b; }
+    .d-crumb { font-size: 0.73rem; color: #9ca3af; display: flex; gap: 0.3rem; align-items: center; }
+    .d-crumb .cur { color: #7c3aed; }
+    .d-modal-bg { background: rgba(0,0,0,.2); border-radius: 10px; padding: 0.75rem; }
+    .d-modal { background: #ffffff; border-radius: 8px; padding: 0.75rem 1rem; min-width: 160px; border: 1px solid #c4b5fd; }
+    .d-modal-t { font-size: 0.8rem; font-weight: 600; color: #7c3aed; margin-bottom: 0.35rem; }
+    .d-modal-b { font-size: 0.72rem; color: #4b5563; }
+    .d-skeleton { border-radius: 5px; background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .d-chip { display: inline-flex; align-items: center; gap: 0.3rem; background: #ede9fe; border: 1px solid #c4b5fd; border-radius: 20px; padding: 0.2rem 0.6rem; font-size: 0.73rem; color: #7c3aed; }
+    .d-chip-x { color: #9ca3af; cursor: pointer; font-size: 0.65rem; }
+    .d-divider { width: 100%; height: 1px; background: #e5e7eb; }
+    .d-code { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 0.4rem 0.65rem; font-family: monospace; font-size: 0.75rem; color: #15803d; }
+
+    /* ── TAB 3: ボックスモデル図鑑 ────────── */
+    .bm-visual-wrap { display: flex; justify-content: center; margin-bottom: 2rem; }
+    .bm-margin  { background: rgba(251,146,60,.08);  border: 2px dashed #fb923c;  padding: 22px; border-radius: 6px; position: relative; }
+    .bm-border  { background: rgba(96,165,250,.08);  border: 2px solid #60a5fa;   padding: 20px; border-radius: 4px; position: relative; }
+    .bm-padding { background: rgba(74,222,128,.08);  border: 2px dashed #4ade80;  padding: 20px; border-radius: 4px; position: relative; }
+    .bm-content { background: rgba(139,92,246,.12);  border: 2px solid #7c3aed;   padding: 18px 30px; border-radius: 4px; text-align: center; }
+    .bm-lbl { font-size: 0.62rem; font-weight: 700; position: absolute; }
+    .bm-lbl-m { top:4px; left:6px; color:#fb923c; }
+    .bm-lbl-b { top:4px; left:6px; color:#2563eb; }
+    .bm-lbl-p { top:4px; left:6px; color:#16a34a; }
+    .bm-cnt-lbl { display: block; font-size: 0.7rem; color: #7c3aed; font-weight: 700; margin-bottom: 0.2rem; }
+    .bm-cnt-val { font-size: 0.78rem; color: #1e1b4b; }
+
+    .box-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 0.9rem; }
+    .box-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
+    .box-card:hover { border-color: #7c3aed; box-shadow: 0 8px 24px rgba(124,58,237,.12); transform: translateY(-2px); }
+    .box-prev { padding: 1.25rem; background: #f9fafb; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: center; min-height: 80px; }
+    .box-body { padding: 20px; }
+    .box-body h3 { font-size: 1rem; font-weight: 700; color: #6d28d9; margin-bottom: 0.15rem; }
+    .box-body .en { font-size: 0.75rem; color: #9ca3af; font-style: italic; margin-bottom: 0.5rem; }
+    .box-body p { font-size: 0.875rem; color: #374151; line-height: 1.6; margin-bottom: 0.65rem; }
+    .code-pill { display: inline-block; background: #f5f3ff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 0.35rem 0.7rem; font-family: monospace; font-size: 0.78rem; color: #15803d; margin-bottom: 0.65rem; }
+
+    /* Shared no-results */
+    .no-res { text-align: center; color: #9ca3af; padding: 3rem 0; grid-column: 1/-1; }
+    .no-res span { font-size: 1.8rem; display: block; margin-bottom: 0.4rem; }
+
+    footer { text-align: center; padding: 1.2rem; color: #9ca3af; font-size: 0.75rem; border-top: 1px solid #e5e7eb; margin-top: 1.5rem; }
+
+    /* Box model demo mini pieces */
+    .mini-box { display: flex; align-items: center; justify-content: center; }
+    .mb-m { background: rgba(251,146,60,.12); border: 1px dashed #fb923c; padding: 6px; border-radius: 3px; }
+    .mb-b { background: rgba(96,165,250,.12); border: 2px solid #60a5fa; padding: 6px; border-radius: 3px; }
+    .mb-p { background: rgba(74,222,128,.12); border: 1px dashed #4ade80; padding: 6px; border-radius: 3px; }
+    .mb-c { background: rgba(139,92,246,.15); border: 1px solid #7c3aed; padding: 6px 12px; border-radius: 3px; font-size: 0.7rem; color: #7c3aed; }
+    .flex-demo { display: flex; gap: 0.3rem; }
+    .flex-item { background: #ede9fe; border-radius: 4px; padding: 0.25rem 0.5rem; font-size: 0.7rem; color: #7c3aed; }
+    .grid-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; }
+    .grid-item { background: #dcfce7; border-radius: 4px; padding: 0.25rem 0.5rem; font-size: 0.68rem; color: #15803d; text-align: center; }
+    .overflow-box { width: 100px; height: 50px; background: #f9fafb; border: 1px solid #c4b5fd; border-radius: 4px; overflow: hidden; padding: 4px; font-size: 0.65rem; color: #4b5563; line-height: 1.3; }
+    .rel-box { position: relative; width: 90px; height: 55px; background: #f9fafb; border: 1px solid #c4b5fd; border-radius: 4px; }
+    .abs-box { position: absolute; bottom: 4px; right: 4px; background: #7c3aed; border-radius: 3px; padding: 2px 6px; font-size: 0.65rem; color: #fff; }
+    .z-stack { position: relative; width: 80px; height: 60px; }
+    .z-box { position: absolute; width: 50px; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 700; }
+    .z-1 { background: #e0e7ff; color: #4338ca; top: 15px; left: 15px; z-index: 1; }
+    .z-2 { background: #7c3aed; color: #fff; top: 5px; left: 5px; z-index: 2; }
+    .sizing-row { display: flex; gap: 0.4rem; align-items: center; }
+    .sizing-a { width: 60px; height: 30px; background: #dbeafe; border: 2px solid #60a5fa; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; color: #1d4ed8; }
+    .sizing-b { width: 60px; height: 30px; background: #e0e7ff; border: 2px solid #818cf8; padding: 4px; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; color: #4f46e5; box-sizing: border-box; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <h1>⚡ Vibe Coding 図鑑</h1>
+    <p>AIと一緒にコーディングするための必須キーワード・UI・レイアウト集</p>
+  </div>
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('terms',this)">📖 用語リスト</button>
+    <button class="tab-btn" onclick="switchTab('ui',this)">🎨 ビジュアルUI図鑑</button>
+    <button class="tab-btn" onclick="switchTab('box',this)">📦 ボックスモデル図鑑</button>
+  </nav>
+</header>
+
+<!-- ═══════════ TAB 1: 用語リスト ═══════════ -->
+<div class="panel active" id="panel-terms">
+  <div class="controls">
+    <div class="search-wrap">
+      <input type="text" id="term-search" placeholder="用語・説明を検索..." oninput="renderTerms()">
+    </div>
+    <div class="filter-tags" id="term-filters"></div>
+  </div>
+  <div class="stat" id="term-stat"></div>
+  <div class="term-grid" id="term-grid"></div>
+</div>
+
+<!-- ═══════════ TAB 2: ビジュアルUI図鑑 ═══════════ -->
+<div class="panel" id="panel-ui">
+  <div class="controls">
+    <div class="search-wrap">
+      <input type="text" id="ui-search" placeholder="コンポーネント名・説明を検索..." oninput="renderUI()">
+    </div>
+    <div class="filter-tags" id="ui-filters"></div>
+  </div>
+  <div class="stat" id="ui-stat"></div>
+  <div class="ui-grid" id="ui-grid"></div>
+</div>
+
+<!-- ═══════════ TAB 3: ボックスモデル図鑑 ═══════════ -->
+<div class="panel" id="panel-box">
+  <!-- Interactive diagram -->
+  <div class="bm-visual-wrap">
+    <div class="bm-margin" style="position:relative">
+      <span class="bm-lbl bm-lbl-m">MARGIN</span>
+      <div class="bm-border" style="position:relative">
+        <span class="bm-lbl bm-lbl-b">BORDER</span>
+        <div class="bm-padding" style="position:relative">
+          <span class="bm-lbl bm-lbl-p">PADDING</span>
+          <div class="bm-content">
+            <span class="bm-cnt-lbl">CONTENT</span>
+            <span class="bm-cnt-val">width × height</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <input type="text" id="box-search" placeholder="プロパティ名・説明を検索..." oninput="renderBox()">
+    </div>
+    <div class="filter-tags" id="box-filters"></div>
+  </div>
+  <div class="stat" id="box-stat"></div>
+  <div class="box-grid" id="box-grid"></div>
+</div>
+
+<footer>Vibe Coding 図鑑 — 2026</footer>
+
+<script>
+/* ─── TERMS DATA ─────────────────────────────────────── */
+const TERMS = [
+  { ja:"Vibe Coding", en:"Vibe Coding", cat:"concept", desc:"AIに自然言語でやりたいことを伝え、コードを生成させながら開発するスタイル。Andrej Karpathyが提唱。細部を理解せず「雰囲気」で開発を進めることが特徴。" },
+  { ja:"プロンプト", en:"Prompt", cat:"prompt", desc:"AIに与える入力テキスト。「〇〇を作って」「〇〇を直して」など、AIへの指示や質問のこと。" },
+  { ja:"プロンプトエンジニアリング", en:"Prompt Engineering", cat:"prompt", desc:"AIから意図した出力を得るためにプロンプトを設計・最適化する技術。指示の書き方・順序・例示の工夫が含まれる。" },
+  { ja:"LLM（大規模言語モデル）", en:"Large Language Model", cat:"model", desc:"GPT・Claude・Geminiなど、大量のテキストデータで学習した巨大なAIモデル。自然言語の理解と生成が得意。" },
+  { ja:"コンテキストウィンドウ", en:"Context Window", cat:"model", desc:"LLMが一度に参照できるテキスト量（トークン数）。会話履歴やコードがここに収まらないと、AIが「忘れる」。" },
+  { ja:"トークン", en:"Token", cat:"model", desc:"LLMがテキストを処理する最小単位。日本語は1文字がおよそ1〜2トークン。APIの料金はトークン数で計算される。" },
+  { ja:"ハルシネーション", en:"Hallucination", cat:"ai", desc:"AIが事実と異なる情報を自信満々に生成する現象。存在しないAPIや関数名を「でっち上げる」ことがある。" },
+  { ja:"ゼロショット", en:"Zero-shot", cat:"prompt", desc:"具体的な例を一切与えずにAIにタスクを実行させること。例：「英語に翻訳して」とだけ指示する。" },
+  { ja:"フューショット", en:"Few-shot", cat:"prompt", desc:"少数の例を見せてからタスクを実行させること。例を示すことで出力の形式や精度が向上する。" },
+  { ja:"思考の連鎖（CoT）", en:"Chain of Thought", cat:"prompt", desc:"「ステップバイステップで考えて」と指示することで、AIが段階的に推論するよう促す技術。複雑な問題に有効。" },
+  { ja:"RAG", en:"Retrieval Augmented Generation", cat:"ai", desc:"外部のドキュメントやDBを検索して、その内容をAIに渡してから回答させる手法。知識のカットオフを補える。" },
+  { ja:"ファインチューニング", en:"Fine-tuning", cat:"model", desc:"既存のモデルを特定タスク向けのデータで追加学習させること。特定ドメインの精度を高めるために使う。" },
+  { ja:"システムプロンプト", en:"System Prompt", cat:"prompt", desc:"会話開始前にAIの振る舞いや役割を定義する特別な指示。「あなたはシニアエンジニアです」のように設定する。" },
+  { ja:"温度（Temperature）", en:"Temperature", cat:"model", desc:"AIの出力のランダム性を制御するパラメータ（0〜1）。低いと決定的・一貫した出力、高いと創造的・多様な出力になる。" },
+  { ja:"エージェント", en:"AI Agent", cat:"ai", desc:"ツールを使いながら自律的にタスクを実行するAIシステム。ファイル操作・検索・コード実行などを自分で判断して行う。" },
+  { ja:"MCP", en:"Model Context Protocol", cat:"tool", desc:"AnthropicがオープンソースにしたAIツール接続規格。MCPサーバーを追加することでAIにブラウザ操作やDB接続などの機能を拡張できる。" },
+  { ja:"Claude Code", en:"Claude Code", cat:"tool", desc:"AnthropicのAI駆動CLI開発ツール。ターミナルからClaudeにコード編集・コマンド実行・Git操作を依頼できる。" },
+  { ja:"GitHub Copilot", en:"GitHub Copilot", cat:"tool", desc:"GitHubとOpenAIが提供するAIコーディング支援ツール。エディタ内でコードの補完・生成をリアルタイムに行う。" },
+  { ja:"Cursor", en:"Cursor", cat:"tool", desc:"AI機能を内蔵したVSCodeベースのコードエディタ。Composer機能でチャットしながらコードベース全体を編集できる。" },
+  { ja:"イテレーション", en:"Iteration", cat:"concept", desc:"AIへの指示を少しずつ調整しながら繰り返し改善するプロセス。一発で完璧を求めず、対話を重ねていくのがVibe Codingの基本。" },
+  { ja:"スキャフォールディング", en:"Scaffolding", cat:"concept", desc:"AIが生成するコードの骨格・雛形。まず全体構造をAIに作らせて、詳細を後から埋めていく手法。" },
+  { ja:"デバッグアシスト", en:"Debug Assist", cat:"ai", desc:"エラーメッセージやスタックトレースをAIに貼り付けて原因と修正方法を尋ねること。Vibe Codingでの主要ワークフロー。" },
+  { ja:"インライン補完", en:"Inline Completion", cat:"tool", desc:"エディタ内でAIがコードを先読みして提案する機能。Tabキーで受け入れて素早く実装を進められる。" },
+  { ja:"マルチモーダル", en:"Multimodal", cat:"model", desc:"テキストだけでなく、画像・音声・動画なども入力として扱えるAIの能力。UI画像を渡してコード生成なども可能。" },
+  { ja:"プロンプトインジェクション", en:"Prompt Injection", cat:"concept", desc:"悪意ある入力でAIの指示を上書きする攻撃手法。AIアプリ開発時に考慮すべきセキュリティリスク。" },
+  { ja:"ベクトルデータベース", en:"Vector Database", cat:"ai", desc:"テキストや画像を数値ベクトルで保存し、意味的な近さで検索できるDB。RAGシステムの根幹となる技術。" },
+  { ja:"エンベディング", en:"Embedding", cat:"ai", desc:"テキストを数値ベクトルに変換する技術。意味が近い文章は近いベクトルになり、類似検索やRAGに活用される。" },
+  { ja:"ストリーミング", en:"Streaming", cat:"ai", desc:"AIの回答を全部生成し終わる前に少しずつ表示する仕組み。ChatGPTなどで文字が流れるように表示されるのがこれ。" },
+  { ja:"コンテキスト圧縮", en:"Context Compression", cat:"concept", desc:"コンテキストウィンドウを節約するため、会話履歴や不要情報を要約・削除する技術。長期作業では重要な概念。" },
+  { ja:"コードレビュー（AI）", en:"AI Code Review", cat:"ai", desc:"生成されたコードの問題点・改善点をAIに指摘させること。セキュリティや可読性のチェックにも使える。" },
+
+  // 概念（新規追加）
+  { ja:"抽象化", en:"Abstraction", cat:"concept", desc:"複雑な処理をシンプルに扱えるようにする考え方。細かい仕組みを隠して、使いやすさを優先する。" },
+  { ja:"メンタルモデル", en:"Mental Model", cat:"concept", desc:"ユーザーや開発者が持つ理解のイメージ。「こう動くはず」という前提を設計に反映する。" },
+  { ja:"宣言的", en:"Declarative", cat:"concept", desc:"何をしたいかを記述するスタイル。結果を定義することで、内部処理は自動化される。" },
+  { ja:"命令的", en:"Imperative", cat:"concept", desc:"処理の手順を順番に書くスタイル。一つずつ指示して動かすイメージ。" },
+  { ja:"アフォーダンス", en:"Affordance", cat:"concept", desc:"ユーザーに自然な操作を促すデザイン要素。見た瞬間に「押せそう」と感じる状態。" },
+  { ja:"フィードバックループ", en:"Feedback Loop", cat:"concept", desc:"結果をもとに改善を繰り返す流れ。作る→試す→直すを高速で回す。" },
+  { ja:"認知負荷", en:"Cognitive Load", cat:"concept", desc:"ユーザーが理解・操作に必要な思考コスト。多いほど使いづらくなる。" },
+
+  // AI技術（新規追加）
+  { ja:"ツールコーリング", en:"Tool Calling", cat:"ai", desc:"AIが外部ツールやAPIを呼び出す仕組み。単なる会話から実行へ拡張する。" },
+  { ja:"ファンクションコーリング", en:"Function Calling", cat:"ai", desc:"定義された関数をAIが実行する仕組み。構造化された処理に向いている。" },
+  { ja:"パイプライン", en:"Pipeline", cat:"ai", desc:"複数の処理をつなげた流れ。入力から出力までの一連の構造。" },
+  { ja:"メモリ（AI）", en:"Memory", cat:"ai", desc:"AIが文脈や履歴を保持する仕組み。会話の一貫性を保つ。" },
+
+  // フロントエンド（新カテゴリ）
+  { ja:"コンポーネント", en:"Component", cat:"frontend", desc:"再利用可能なUIの部品。画面をパーツ単位で構築する。" },
+  { ja:"ステート", en:"State", cat:"frontend", desc:"アプリケーションの状態データ。UIの表示内容を決定する。" },
+  { ja:"プロップス", en:"Props", cat:"frontend", desc:"コンポーネント間で受け渡すデータ。親から子へ情報を渡す。" },
+  { ja:"SPA", en:"Single Page Application", cat:"frontend", desc:"ページ遷移せずに動くWebアプリ。高速でスムーズな体験を実現。" },
+  { ja:"SSR", en:"Server Side Rendering", cat:"frontend", desc:"サーバー側でHTMLを生成する方式。SEOや初期表示に強い。" },
+  { ja:"ルーティング", en:"Routing", cat:"frontend", desc:"URLに応じて表示を切り替える仕組み。ページ構造の基盤となる。" },
+
+  // バックエンド（新カテゴリ）
+  { ja:"API", en:"API", cat:"backend", desc:"システム同士をつなぐインターフェース。データの送受信を行う。" },
+  { ja:"Webhook", en:"Webhook", cat:"backend", desc:"イベント発生時に通知を送る仕組み。リアルタイム連携に使われる。" },
+  { ja:"データベース", en:"Database", cat:"backend", desc:"データを保存・管理する仕組み。ユーザー情報やログを保持する。" },
+  { ja:"スキーマ", en:"Schema", cat:"backend", desc:"データの構造定義。どのような形式で保存するかを決める。" },
+  { ja:"ETL", en:"ETL", cat:"backend", desc:"データの抽出・変換・保存の処理。分析基盤でよく使われる。" },
+  { ja:"認証", en:"Authentication", cat:"backend", desc:"ユーザー本人かを確認する仕組み。ログインなどに利用。" },
+  { ja:"認可", en:"Authorization", cat:"backend", desc:"アクセス権限を管理する仕組み。操作できる範囲を制御する。" },
+
+  // UX・体験（新カテゴリ）
+  { ja:"UX", en:"User Experience", cat:"ux", desc:"ユーザー体験全体の設計。使いやすさや満足度に直結する。" },
+  { ja:"UI", en:"User Interface", cat:"ux", desc:"ユーザーが触れる画面部分。見た目と操作性を担う。" },
+  { ja:"マイクロインタラクション", en:"Micro Interaction", cat:"ux", desc:"細かな動きや反応。操作のフィードバックを強化する。" },
+  { ja:"オンボーディング", en:"Onboarding", cat:"ux", desc:"初回利用時の導入体験。理解と定着を助ける。" },
+  { ja:"フリクション", en:"Friction", cat:"ux", desc:"ユーザーの行動を妨げる要因。少ないほどスムーズに進む。" },
+  { ja:"アクセシビリティ", en:"Accessibility", cat:"ux", desc:"誰でも使える設計。年齢や環境に依存しない体験。" },
+
+  // グロース（新カテゴリ）
+  { ja:"CVR", en:"Conversion Rate", cat:"growth", desc:"訪問者が成果に至る割合。改善の中心指標。" },
+  { ja:"A/Bテスト", en:"A/B Test", cat:"growth", desc:"2つのパターンを比較する検証手法。データで意思決定する。" },
+  { ja:"ファネル", en:"Funnel", cat:"growth", desc:"ユーザーの行動プロセス。段階ごとの離脱を分析する。" },
+  { ja:"リテンション", en:"Retention", cat:"growth", desc:"ユーザーの継続率。サービスの定着度を示す。" },
+  { ja:"チャーン", en:"Churn", cat:"growth", desc:"ユーザーの離脱率。低いほど良い。" },
+  { ja:"LTV", en:"Lifetime Value", cat:"growth", desc:"ユーザーが生涯で生み出す価値。長期的な収益指標。" },
+  { ja:"KPI", en:"Key Performance Indicator", cat:"growth", desc:"重要な成果指標。目標達成度を測る基準。" },
+];
+
+const TERM_CATS = {
+  all:      { label:"すべて" },
+  concept:  { label:"概念",           cls:"b-concept" },
+  ai:       { label:"AI技術",         cls:"b-ai" },
+  model:    { label:"モデル",         cls:"b-model" },
+  prompt:   { label:"プロンプト",     cls:"b-prompt" },
+  tool:     { label:"ツール",         cls:"b-tool" },
+  frontend: { label:"フロントエンド", cls:"b-frontend" },
+  backend:  { label:"バックエンド",   cls:"b-backend" },
+  ux:       { label:"UX・体験",       cls:"b-ux" },
+  growth:   { label:"グロース",       cls:"b-growth" },
+};
+const CAT_LABEL = { concept:"概念", ai:"AI技術", model:"モデル", prompt:"プロンプト", tool:"ツール", frontend:"フロントエンド", backend:"バックエンド", ux:"UX・体験", growth:"グロース" };
+let termCat = "all";
+
+function initTermFilters() {
+  const c = document.getElementById("term-filters");
+  Object.entries(TERM_CATS).forEach(([k,v]) => {
+    const b = document.createElement("button");
+    b.className = "ftag" + (k==="all"?" active":"");
+    b.textContent = v.label;
+    b.onclick = () => { termCat=k; c.querySelectorAll(".ftag").forEach(x=>x.classList.remove("active")); b.classList.add("active"); renderTerms(); };
+    c.appendChild(b);
+  });
+}
+
+function renderTerms() {
+  const q = document.getElementById("term-search").value.toLowerCase();
+  const filtered = TERMS.filter(t => {
+    const mc = termCat==="all" || t.cat===termCat;
+    const mq = !q || t.ja.toLowerCase().includes(q) || t.en.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q);
+    return mc && mq;
+  });
+  document.getElementById("term-stat").textContent = `${filtered.length} / ${TERMS.length} 件表示`;
+  const g = document.getElementById("term-grid");
+  if (!filtered.length) { g.innerHTML=`<div class="no-res"><span>🔍</span>一致する用語がありません</div>`; return; }
+  g.innerHTML = filtered.map(t => `
+    <div class="term-card">
+      <div class="tc-head"><h3>${t.ja}</h3><span class="badge ${TERM_CATS[t.cat].cls}">${CAT_LABEL[t.cat]}</span></div>
+      <div class="tc-en">${t.en}</div>
+      <p>${t.desc}</p>
+    </div>`).join("");
+}
+
+/* ─── UI DATA ────────────────────────────────────────── */
+const UI_COMPONENTS = [
+  {
+    ja:"ボタン", en:"Button", cat:"action",
+    desc:"ユーザーのアクションを起点にする最基本のUIコンポーネント。状態（primary / secondary / disabled）で意味を使い分ける。",
+    prompt:"プライマリ・セカンダリ・デンジャーの3種類のボタンを作って。ホバー時に少し暗くする",
+    related:["スキャフォールディング","インライン補完"],
+    preview:`<button class="d-btn d-btn-p">送信</button><button class="d-btn d-btn-s">キャンセル</button><button class="d-btn d-btn-d">削除</button>`
+  },
+  {
+    ja:"カード", en:"Card", cat:"layout",
+    desc:"情報をまとめて表示するコンテナ。タイトル・本文・フッターの構成が一般的。リスト表示やダッシュボードに多用される。",
+    prompt:"ユーザー情報カードを作って。名前・説明・バッジを含めて角丸・影付きで",
+    related:["スキャフォールディング","マルチモーダル"],
+    preview:`<div class="d-card"><div class="d-card-t">プロジェクト名</div><div class="d-card-b">AIが生成したカードコンポーネントの例。説明文がここに入ります。</div></div>`
+  },
+  {
+    ja:"入力フォーム", en:"Input / Form", cat:"form",
+    desc:"テキスト入力・セレクト・チェックボックスなどを束ねたUI。バリデーション表示と組み合わせるとユーザビリティが上がる。",
+    prompt:"メールアドレス入力欄を作って。フォーカス時に紫のボーダー、エラー時に赤いメッセージを表示",
+    related:["プロンプト","デバッグアシスト"],
+    preview:`<div style="display:flex;flex-direction:column;gap:0.3rem"><label style="font-size:0.72rem;color:#94a3b8">メールアドレス</label><input class="d-input" placeholder="you@example.com"></div>`
+  },
+  {
+    ja:"バッジ・タグ", en:"Badge / Tag", cat:"display",
+    desc:"ステータスや属性を一目で伝えるラベル。色で意味を表現する（緑=成功、橙=警告、赤=エラー）。",
+    prompt:"成功・警告・エラー・情報の4種類のバッジを作って。それぞれ背景色と文字色を設定して",
+    related:["スキャフォールディング","イテレーション"],
+    preview:`<span class="d-badge-ok">成功</span><span class="d-badge-warn">警告</span><span class="d-badge-err">エラー</span><span class="d-badge-info">情報</span>`
+  },
+  {
+    ja:"トグルスイッチ", en:"Toggle Switch", cat:"form",
+    desc:"ON/OFFを切り替えるUI。チェックボックスより視覚的にわかりやすく、設定画面などでよく使われる。",
+    prompt:"オン/オフを切り替えるトグルを作って。オン時は紫、オフ時はグレー、クリックで状態を切り替えて",
+    related:["イテレーション","デバッグアシスト"],
+    preview:`<div style="display:flex;gap:0.75rem;align-items:center"><div class="d-toggle d-toggle-on"></div><span style="font-size:0.75rem;color:#94a3b8">ON</span><div class="d-toggle d-toggle-off"></div><span style="font-size:0.75rem;color:#94a3b8">OFF</span></div>`
+  },
+  {
+    ja:"プログレスバー", en:"Progress Bar", cat:"display",
+    desc:"処理の進行状況をパーセントで表示するUI。ファイルアップロード・ステップフォームなどに使われる。",
+    prompt:"グラデーション付きのプログレスバーを作って。幅をpropsで受け取り、アニメーションでなめらかに変化させて",
+    related:["スキャフォールディング","ストリーミング"],
+    preview:`<div style="display:flex;flex-direction:column;gap:0.4rem"><div class="d-prog"><div class="d-prog-fill" style="width:65%"></div></div><div class="d-prog"><div class="d-prog-fill" style="width:30%"></div></div></div>`
+  },
+  {
+    ja:"アバター", en:"Avatar", cat:"display",
+    desc:"ユーザーを表すアイコン。プロフィール画像またはイニシャルを円形に表示する。グループ表示にも使われる。",
+    prompt:"イニシャル表示のアバターを3つ並べて。それぞれ異なるグラデーション色にして",
+    related:["スキャフォールディング","マルチモーダル"],
+    preview:`<div style="display:flex;gap:0.4rem"><div class="d-avatar d-av1">AI</div><div class="d-avatar d-av2">VC</div><div class="d-avatar d-av3">JS</div></div>`
+  },
+  {
+    ja:"ナビゲーション", en:"Navigation / Tabs", cat:"layout",
+    desc:"ページやセクション間の移動を担うUI。タブ・サイドバー・ボトムナビなど様々なパターンがある。",
+    prompt:"アクティブなタブがハイライトされるナビバーを作って。クリックで切り替えできるようにして",
+    related:["スキャフォールディング","イテレーション","エージェント"],
+    preview:`<div class="d-nav"><div class="d-nav-i on">ホーム</div><div class="d-nav-i">設定</div><div class="d-nav-i">プロフィール</div></div>`
+  },
+  {
+    ja:"アラート・トースト", en:"Alert / Toast", cat:"feedback",
+    desc:"操作結果をユーザーにフィードバックするUI。成功・エラーなど状態に応じて色を変える。",
+    prompt:"右下に自動で消えるトースト通知を作って。成功時は緑、エラー時は赤にして",
+    related:["デバッグアシスト","イテレーション"],
+    preview:`<div style="display:flex;flex-direction:column;gap:0.4rem"><div class="d-alert-ok">✓ 保存しました</div><div class="d-alert-err">✗ 送信に失敗しました</div></div>`
+  },
+  {
+    ja:"ツールチップ", en:"Tooltip", cat:"display",
+    desc:"ホバー時に補足情報を表示するUI。アイコンボタンの説明などに使われる。アクセシビリティにも重要。",
+    prompt:"ホバー時に上側にツールチップが表示されるコンポーネントを作って",
+    related:["スキャフォールディング","プロンプト"],
+    preview:`<div class="d-tt-wrap"><div class="d-tt-tgt">ホバーして</div><div class="d-tt">ここに補足説明</div></div>`
+  },
+  {
+    ja:"モーダル", en:"Modal / Dialog", cat:"layout",
+    desc:"メインコンテンツの上に重ねて表示するダイアログ。確認画面・フォームなどに使われる。背景は半透明で暗くする。",
+    prompt:"背景を暗くするオーバーレイ付きのモーダルを作って。ESCキーと背景クリックで閉じれるようにして",
+    related:["スキャフォールディング","イテレーション","エージェント"],
+    preview:`<div class="d-modal-bg"><div class="d-modal"><div class="d-modal-t">確認</div><div class="d-modal-b">この操作は取り消せません。</div></div></div>`
+  },
+  {
+    ja:"パンくずリスト", en:"Breadcrumb", cat:"layout",
+    desc:"現在地のナビゲーション階層を表示するUI。深いページ構造でユーザーの位置を把握しやすくする。",
+    prompt:"セパレーター付きのパンくずリストを作って。最後の要素はリンクなしで強調表示して",
+    related:["スキャフォールディング","プロンプト"],
+    preview:`<div class="d-crumb"><span>ホーム</span><span class="sep">›</span><span>カテゴリ</span><span class="sep">›</span><span class="cur">詳細ページ</span></div>`
+  },
+  {
+    ja:"スケルトン", en:"Skeleton Loader", cat:"feedback",
+    desc:"データ読み込み中にコンテンツの形を灰色で表示するプレースホルダー。ちらつきを減らしUXを向上させる。",
+    prompt:"カードのスケルトンローダーを作って。シマーアニメーションを入れて",
+    related:["ストリーミング","デバッグアシスト"],
+    preview:`<div style="display:flex;flex-direction:column;gap:0.4rem;width:160px"><div class="d-skeleton" style="height:12px;width:100%"></div><div class="d-skeleton" style="height:10px;width:80%"></div><div class="d-skeleton" style="height:10px;width:65%"></div></div>`
+  },
+  {
+    ja:"チップ・タグ入力", en:"Chip / Tag Input", cat:"form",
+    desc:"入力した値をタグ（チップ）として追加・削除できるUI。フィルターや複数選択に使われる。",
+    prompt:"Enterキーでタグを追加、×ボタンで削除できるチップ入力欄を作って",
+    related:["イテレーション","デバッグアシスト"],
+    preview:`<div style="display:flex;flex-wrap:wrap;gap:0.35rem"><div class="d-chip">React<span class="d-chip-x">✕</span></div><div class="d-chip">TypeScript<span class="d-chip-x">✕</span></div><div class="d-chip">AI<span class="d-chip-x">✕</span></div></div>`
+  },
+  {
+    ja:"コードブロック", en:"Code Block", cat:"display",
+    desc:"ソースコードを整形して表示するUI。モノスペースフォント・シンタックスハイライト・コピーボタンが基本構成。",
+    prompt:"コピーボタン付きのコードブロックを作って。シンタックスハイライトを適用して",
+    related:["スキャフォールディング","インライン補完","Claude Code"],
+    preview:`<div class="d-code">const greet = (name) => {<br>&nbsp;&nbsp;return \`Hello, \${name}!\`;<br>};</div>`
+  },
+  {
+    ja:"デバイダー", en:"Divider", cat:"layout",
+    desc:"セクション間を視覚的に区切る線。水平・垂直両方があり、余白と組み合わせて情報の塊を整理する。",
+    prompt:"テキスト付きのデバイダーを作って。中央にOR などのラベルを挟めるようにして",
+    related:["スキャフォールディング","プロンプト"],
+    preview:`<div style="width:180px;display:flex;flex-direction:column;gap:0.5rem"><div class="d-divider"></div><div style="display:flex;align-items:center;gap:0.4rem"><div class="d-divider" style="flex:1"></div><span style="font-size:0.7rem;color:#4b5563">OR</span><div class="d-divider" style="flex:1"></div></div></div>`
+  },
+
+  // ─── 追加コンポーネント ───────────────────────────────
+  {
+    ja:"コンテナ", en:"Container", cat:"layout",
+    desc:"画面全体の幅や余白を制御するレイアウトの外枠。中央寄せや最大幅の調整に使う。",
+    prompt:"最大幅1200pxで中央寄せのコンテナを作って。スマホでは左右16pxの余白にして",
+    related:["スキャフォールディング","イテレーション"],
+    preview:`<div style="width:200px;background:#f9fafb;border:1px dashed #c4b5fd;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:5px"><div style="background:#ede9fe;border-radius:4px;height:10px;width:100%"></div><div style="background:#ede9fe;border-radius:4px;height:10px;width:80%"></div><div style="background:#ede9fe;border-radius:4px;height:10px;width:90%"></div></div>`
+  },
+  {
+    ja:"ヘッダー", en:"Header", cat:"layout",
+    desc:"ページ上部に配置されるナビゲーション領域。ロゴやメニューを配置する。",
+    prompt:"ロゴ左・メニュー右のヘッダーを作って。スクロールで影をつけて固定表示にして",
+    related:["ナビゲーション","スキャフォールディング"],
+    preview:`<div style="width:240px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,0.05)"><span style="font-size:0.75rem;font-weight:700;color:#7c3aed">Logo</span><div style="display:flex;gap:8px"><span style="font-size:0.65rem;color:#6b7280">Home</span><span style="font-size:0.65rem;color:#6b7280">About</span><span style="font-size:0.65rem;color:#6b7280">Contact</span></div></div>`
+  },
+  {
+    ja:"テーブル", en:"Table", cat:"display",
+    desc:"データを行と列で整理して表示するUI。比較や一覧表示に適している。",
+    prompt:"ストライプ付きテーブルを作って。ヘッダー固定でスクロールできるようにして",
+    related:["スキャフォールディング","デバッグアシスト"],
+    preview:`<table style="width:220px;border-collapse:collapse;font-size:0.65rem"><thead><tr style="background:#f5f3ff"><th style="padding:4px 8px;text-align:left;color:#7c3aed;border-bottom:2px solid #c4b5fd">名前</th><th style="padding:4px 8px;text-align:left;color:#7c3aed;border-bottom:2px solid #c4b5fd">状態</th><th style="padding:4px 8px;text-align:left;color:#7c3aed;border-bottom:2px solid #c4b5fd">値</th></tr></thead><tbody><tr><td style="padding:3px 8px;color:#4b5563;border-bottom:1px solid #f3f4f6">Alice</td><td style="padding:3px 8px"><span class="d-badge-ok">有効</span></td><td style="padding:3px 8px;color:#4b5563">42</td></tr><tr style="background:#fafafa"><td style="padding:3px 8px;color:#4b5563">Bob</td><td style="padding:3px 8px"><span class="d-badge-warn">保留</span></td><td style="padding:3px 8px;color:#4b5563">17</td></tr></tbody></table>`
+  },
+  {
+    ja:"ドロップダウン", en:"Dropdown", cat:"action",
+    desc:"クリックで選択肢を表示するUI。スペースを節約できる。",
+    prompt:"クリックで開くドロップダウンを作って。外側クリックで閉じるようにして",
+    related:["スキャフォールディング","イテレーション"],
+    preview:`<div style="width:160px;display:flex;flex-direction:column;gap:3px"><div style="background:#fff;border:1px solid #c4b5fd;border-radius:8px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;font-size:0.72rem;color:#374151">オプション B <span style="color:#9ca3af">▾</span></div><div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden"><div style="padding:5px 10px;font-size:0.68rem;color:#374151;border-bottom:1px solid #f3f4f6">オプション A</div><div style="padding:5px 10px;font-size:0.68rem;color:#7c3aed;background:#f5f3ff;border-bottom:1px solid #f3f4f6">オプション B ✓</div><div style="padding:5px 10px;font-size:0.68rem;color:#374151">オプション C</div></div></div>`
+  },
+  {
+    ja:"セレクトボックス", en:"Select", cat:"form",
+    desc:"リストから1つの値を選択する入力UI。フォームでよく使われる。",
+    prompt:"デフォルト値付きのセレクトボックスを作って。選択時に色が変わるようにして",
+    related:["スキャフォールディング","デバッグアシスト"],
+    preview:`<div style="display:flex;flex-direction:column;gap:4px"><label style="font-size:0.68rem;color:#9ca3af">カテゴリ</label><select style="background:#fff;border:1px solid #c4b5fd;border-radius:8px;padding:6px 10px;font-size:0.75rem;color:#374151;outline:none;min-width:140px"><option>選択してください</option><option selected>フロントエンド</option><option>バックエンド</option></select></div>`
+  },
+  {
+    ja:"検索バー", en:"Search Bar", cat:"action",
+    desc:"キーワードを入力してデータを検索するUI。サジェストと組み合わせることが多い。",
+    prompt:"入力中に候補が出る検索バーを作って。サジェスト付きにして",
+    related:["スキャフォールディング","イテレーション"],
+    preview:`<div style="position:relative;width:180px"><span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:0.75rem">🔍</span><input style="width:100%;background:#fff;border:1px solid #c4b5fd;border-radius:20px;padding:6px 10px 6px 28px;font-size:0.72rem;color:#374151;outline:none;box-sizing:border-box" placeholder="キーワード検索..." value="Vibe"></div>`
+  },
+  {
+    ja:"ローディング", en:"Loading", cat:"feedback",
+    desc:"処理中であることを示すUI。ユーザーの待機ストレスを軽減する。",
+    prompt:"中央にスピナー付きローディング画面を作って。半透明背景にして",
+    related:["スケルトン","ストリーミング"],
+    preview:`<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:36px;height:36px;border:3px solid #ede9fe;border-top:3px solid #7c3aed;border-radius:50%;animation:spin 0.9s linear infinite"></div><span style="font-size:0.68rem;color:#9ca3af">読み込み中...</span></div>`
+  },
+  {
+    ja:"ページネーション", en:"Pagination", cat:"layout",
+    desc:"複数ページに分割されたコンテンツを移動するUI。",
+    prompt:"前へ・次へボタン付きのページネーションを作って。現在ページを強調して",
+    related:["スキャフォールディング","イテレーション"],
+    preview:`<div style="display:flex;gap:4px;align-items:center"><div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid #e5e7eb;font-size:0.7rem;color:#6b7280">‹</div><div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid #e5e7eb;font-size:0.7rem;color:#6b7280">1</div><div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#7c3aed;font-size:0.7rem;color:#fff;font-weight:600">2</div><div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid #e5e7eb;font-size:0.7rem;color:#6b7280">3</div><div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid #e5e7eb;font-size:0.7rem;color:#6b7280">›</div></div>`
+  },
+  {
+    ja:"チャットUI", en:"Chat UI", cat:"feedback",
+    desc:"会話形式でやり取りするインターフェース。AIやメッセージ機能で使われる。",
+    prompt:"左右に吹き出しが分かれるチャットUIを作って。AIの返信はタイピング風にして",
+    related:["ストリーミング","エージェント"],
+    preview:`<div style="display:flex;flex-direction:column;gap:6px;width:200px"><div style="display:flex;justify-content:flex-end"><div style="background:#7c3aed;color:#fff;padding:6px 10px;border-radius:12px 12px 2px 12px;font-size:0.68rem">こんにちは！</div></div><div style="display:flex;justify-content:flex-start"><div style="background:#f3f4f6;color:#374151;padding:6px 10px;border-radius:12px 12px 12px 2px;font-size:0.68rem">はい、何でしょう？</div></div><div style="display:flex;justify-content:flex-end"><div style="background:#7c3aed;color:#fff;padding:6px 10px;border-radius:12px 12px 2px 12px;font-size:0.68rem">コードを書いて</div></div></div>`
+  },
+  {
+    ja:"チェックボックス", en:"Checkbox", cat:"form",
+    desc:"複数選択が可能な入力UI。",
+    prompt:"チェック時にチェックマークが表示されるチェックボックスを作って",
+    related:["スキャフォールディング","イテレーション"],
+    preview:`<div style="display:flex;flex-direction:column;gap:7px"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked style="width:16px;height:16px;accent-color:#7c3aed"><span style="font-size:0.75rem;color:#374151">オプション A</span></label><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" style="width:16px;height:16px;accent-color:#7c3aed"><span style="font-size:0.75rem;color:#374151">オプション B</span></label><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked style="width:16px;height:16px;accent-color:#7c3aed"><span style="font-size:0.75rem;color:#374151">オプション C</span></label></div>`
+  },
+  {
+    ja:"ラジオボタン", en:"Radio Button", cat:"form",
+    desc:"複数の選択肢から1つだけ選ぶUI。",
+    prompt:"選択中の項目だけ色が変わるラジオボタンを作って",
+    related:["スキャフォールディング","イテレーション"],
+    preview:`<div style="display:flex;flex-direction:column;gap:7px"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="radio" name="prev-radio" checked style="width:16px;height:16px;accent-color:#7c3aed"><span style="font-size:0.75rem;color:#374151">選択肢 A</span></label><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="radio" name="prev-radio" style="width:16px;height:16px;accent-color:#7c3aed"><span style="font-size:0.75rem;color:#374151">選択肢 B</span></label><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="radio" name="prev-radio" style="width:16px;height:16px;accent-color:#7c3aed"><span style="font-size:0.75rem;color:#374151">選択肢 C</span></label></div>`
+  },
+];
+
+const UI_CATS = {
+  all:      { label:"すべて" },
+  action:   { label:"操作",   cls:"b-concept" },
+  layout:   { label:"レイアウト", cls:"b-layout" },
+  form:     { label:"フォーム", cls:"b-prompt" },
+  display:  { label:"表示",   cls:"b-ai" },
+  feedback: { label:"フィードバック", cls:"b-tool" },
+};
+let uiCat = "all";
+
+function initUIFilters() {
+  const c = document.getElementById("ui-filters");
+  Object.entries(UI_CATS).forEach(([k,v]) => {
+    const b = document.createElement("button");
+    b.className = "ftag" + (k==="all"?" active":"");
+    b.textContent = v.label;
+    b.onclick = () => { uiCat=k; c.querySelectorAll(".ftag").forEach(x=>x.classList.remove("active")); b.classList.add("active"); renderUI(); };
+    c.appendChild(b);
+  });
+}
+
+function renderUI() {
+  const q = document.getElementById("ui-search").value.toLowerCase();
+  const filtered = UI_COMPONENTS.filter(c => {
+    const mc = uiCat==="all" || c.cat===uiCat;
+    const mq = !q || c.ja.toLowerCase().includes(q) || c.en.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q);
+    return mc && mq;
+  });
+  document.getElementById("ui-stat").textContent = `${filtered.length} / ${UI_COMPONENTS.length} 件表示`;
+  const g = document.getElementById("ui-grid");
+  if (!filtered.length) { g.innerHTML=`<div class="no-res"><span>🔍</span>一致するコンポーネントがありません</div>`; return; }
+  g.innerHTML = filtered.map(c => `
+    <div class="ui-card">
+      <div class="ui-preview">${c.preview}</div>
+      <div class="ui-body">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.4rem;margin-bottom:0.15rem">
+          <h3>${c.ja}</h3>
+          <span class="badge ${UI_CATS[c.cat]?.cls||''}">${UI_CATS[c.cat]?.label||c.cat}</span>
+        </div>
+        <div class="en">${c.en}</div>
+        <p>${c.desc}</p>
+        <div class="prompt-box"><em>💬 Vibe Coding プロンプト例</em>${c.prompt}</div>
+        <div class="related">${c.related.map(r=>`<span class="rtag">${r}</span>`).join("")}</div>
+      </div>
+    </div>`).join("");
+}
+
+/* ─── BOX MODEL DATA ─────────────────────────────────── */
+const BOX_ITEMS = [
+  {
+    ja:"コンテンツ領域", en:"Content Box", cat:"box",
+    desc:"テキストや画像など実際のコンテンツが収まるエリア。width / height で明示的にサイズを指定できる。",
+    code:"width: 300px;\nheight: 150px;",
+    prompt:"このdivのコンテンツ幅を600pxに固定して、高さは内容に応じて自動で伸びるようにして",
+    related:["スキャフォールディング","プロンプト"],
+    preview:`<div class="mini-box"><div class="mb-c">Content<br>300 × 150</div></div>`
+  },
+  {
+    ja:"パディング", en:"Padding", cat:"box",
+    desc:"コンテンツとボーダーの間の内側余白。背景色が適用される領域。上下左右を個別に指定できる。",
+    code:"padding: 16px 24px;",
+    prompt:"内側の余白を上下16px・左右24pxにして。ホバー時にpaddingを少し増やしてアニメーションして",
+    related:["イテレーション","デバッグアシスト"],
+    preview:`<div class="mini-box"><div class="mb-p"><div class="mb-c">Content</div></div></div>`
+  },
+  {
+    ja:"ボーダー", en:"Border", cat:"box",
+    desc:"パディングの外側を囲む境界線。幅・スタイル・色を指定する。border-radiusで角丸にできる。",
+    code:"border: 2px solid #7c3aed;\nborder-radius: 8px;",
+    prompt:"1pxの実線ボーダーを追加して。ホバー時にボーダー色を紫に変えてトランジション付きで",
+    related:["イテレーション","スキャフォールディング"],
+    preview:`<div class="mini-box"><div class="mb-b" style="border-radius:6px"><div class="mb-c">Content</div></div></div>`
+  },
+  {
+    ja:"マージン", en:"Margin", cat:"box",
+    desc:"ボーダーの外側の余白。隣接する要素との間隔を空ける。auto を使うと中央揃えができる。",
+    code:"margin: 16px auto;",
+    prompt:"カード間のマージンを1.5remにして。最後の子要素だけ下マージンを0にして",
+    related:["デバッグアシスト","イテレーション"],
+    preview:`<div class="mini-box"><div class="mb-m"><div class="mb-b"><div class="mb-c">Content</div></div></div></div>`
+  },
+  {
+    ja:"box-sizing", en:"box-sizing", cat:"box",
+    desc:"widthがパディング・ボーダーを含むかどうかを決める。border-boxにすると指定サイズを超えない設計が楽になる。",
+    code:"box-sizing: border-box;",
+    prompt:"全要素にbox-sizing: border-boxを適用して。paddingを追加してもwidthが変わらないようにして",
+    related:["デバッグアシスト","プロンプトエンジニアリング"],
+    preview:`<div class="sizing-row"><div class="sizing-a" title="content-box">content-box</div><div class="sizing-b" title="border-box">border-box</div></div>`
+  },
+  {
+    ja:"幅・高さ", en:"Width / Height", cat:"size",
+    desc:"要素のサイズを指定。px・%・vw/vh・rem・auto など多様な単位が使える。min/max プレフィックスで制限も設定できる。",
+    code:"width: 100%;\nmax-width: 960px;\nheight: auto;",
+    prompt:"コンテナの最大幅を960pxにして、モバイルでは100%幅になるようにして",
+    related:["イテレーション","スキャフォールディング"],
+    preview:`<div style="display:flex;flex-direction:column;gap:0.3rem"><div style="background:#312e81;height:10px;width:100%;border-radius:3px"></div><div style="background:#7c3aed;height:10px;width:65%;border-radius:3px"></div><div style="background:#a78bfa;height:10px;width:40%;border-radius:3px"></div></div>`
+  },
+  {
+    ja:"オーバーフロー", en:"Overflow", cat:"display",
+    desc:"コンテンツがボックスからはみ出たときの挙動を制御。hidden/scroll/auto が主要な値。",
+    code:"overflow: hidden;\noverflow-y: auto;",
+    prompt:"高さ固定のスクロール可能なリストを作って。縦スクロールのみ許可して",
+    related:["デバッグアシスト","イテレーション"],
+    preview:`<div class="overflow-box">長いテキストコンテンツがここに入ります。はみ出た部分は非表示になります。overflow hidden の例です。</div>`
+  },
+  {
+    ja:"display: flex", en:"Flexbox", cat:"display",
+    desc:"1次元レイアウト。行または列方向に要素を並べる。justify-content / align-items で配置を制御。",
+    code:"display: flex;\njustify-content: space-between;\nalign-items: center;",
+    prompt:"ヘッダーを作って。左にロゴ、右にボタン3つをflexboxで横並びにして",
+    related:["スキャフォールディング","デバッグアシスト"],
+    preview:`<div class="flex-demo"><div class="flex-item">A</div><div class="flex-item">B</div><div class="flex-item">C</div></div>`
+  },
+  {
+    ja:"display: grid", en:"CSS Grid", cat:"display",
+    desc:"2次元レイアウト。行と列を同時に制御できる。repeat()・fr単位・gap で柔軟なグリッドが作れる。",
+    code:"display: grid;\ngrid-template-columns: repeat(3, 1fr);\ngap: 16px;",
+    prompt:"3カラムのカードグリッドを作って。モバイルでは1カラムに切り替わるようにして",
+    related:["スキャフォールディング","イテレーション"],
+    preview:`<div class="grid-demo"><div class="grid-item">1</div><div class="grid-item">2</div><div class="grid-item">3</div><div class="grid-item">4</div></div>`
+  },
+  {
+    ja:"position: relative / absolute", en:"Positioning", cat:"display",
+    desc:"要素の配置方法を制御。relativeは通常フローを維持しつつ基準を作り、absoluteはその基準から絶対位置に配置する。",
+    code:"position: relative;\n/* 子要素 */\nposition: absolute;\nbottom: 8px; right: 8px;",
+    prompt:"カードの右下にバッジを絶対配置して。親にposition: relativeを設定して",
+    related:["デバッグアシスト","スキャフォールディング"],
+    preview:`<div class="mini-box"><div class="rel-box"><div class="abs-box">NEW</div></div></div>`
+  },
+  {
+    ja:"z-index", en:"z-index", cat:"display",
+    desc:"要素の重なり順を数値で制御。値が大きいほど前面に表示される。モーダル・ドロップダウンに必須。",
+    code:"position: relative;\nz-index: 10;",
+    prompt:"モーダルが常に最前面に表示されるようにz-indexを設定して。オーバーレイと分けて管理して",
+    related:["デバッグアシスト","イテレーション"],
+    preview:`<div class="mini-box"><div class="z-stack"><div class="z-box z-1">z:1</div><div class="z-box z-2">z:2</div></div></div>`
+  },
+  {
+    ja:"カスタムプロパティ", en:"CSS Custom Properties", cat:"size",
+    desc:"CSS変数（--color-primary など）。デザイントークンとして色・サイズを一元管理でき、テーマ切り替えにも使える。",
+    code:":root {\n  --color-primary: #7c3aed;\n  --spacing-md: 1rem;\n}",
+    prompt:"ダークモード対応のためにカラートークンをCSS変数で定義して。ライト/ダークをdata-theme属性で切り替えて",
+    related:["イテレーション","スキャフォールディング","プロンプトエンジニアリング"],
+    preview:`<div style="display:flex;flex-direction:column;gap:0.25rem"><div style="height:10px;border-radius:3px;background:#7c3aed;width:100%"></div><div style="height:10px;border-radius:3px;background:#60a5fa;width:100%"></div><div style="height:10px;border-radius:3px;background:#4ade80;width:100%"></div></div>`
+  },
+];
+
+const BOX_CATS = {
+  all:     { label:"すべて" },
+  box:     { label:"ボックス", cls:"b-concept" },
+  size:    { label:"サイズ",  cls:"b-layout" },
+  display: { label:"表示",   cls:"b-display" },
+};
+let boxCat = "all";
+
+function initBoxFilters() {
+  const c = document.getElementById("box-filters");
+  Object.entries(BOX_CATS).forEach(([k,v]) => {
+    const b = document.createElement("button");
+    b.className = "ftag" + (k==="all"?" active":"");
+    b.textContent = v.label;
+    b.onclick = () => { boxCat=k; c.querySelectorAll(".ftag").forEach(x=>x.classList.remove("active")); b.classList.add("active"); renderBox(); };
+    c.appendChild(b);
+  });
+}
+
+function renderBox() {
+  const q = document.getElementById("box-search").value.toLowerCase();
+  const filtered = BOX_ITEMS.filter(i => {
+    const mc = boxCat==="all" || i.cat===boxCat;
+    const mq = !q || i.ja.toLowerCase().includes(q) || i.en.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q);
+    return mc && mq;
+  });
+  document.getElementById("box-stat").textContent = `${filtered.length} / ${BOX_ITEMS.length} 件表示`;
+  const g = document.getElementById("box-grid");
+  if (!filtered.length) { g.innerHTML=`<div class="no-res"><span>🔍</span>一致するプロパティがありません</div>`; return; }
+  g.innerHTML = filtered.map(i => `
+    <div class="box-card">
+      <div class="box-prev">${i.preview}</div>
+      <div class="box-body">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.4rem;margin-bottom:0.15rem">
+          <h3>${i.ja}</h3>
+          <span class="badge ${BOX_CATS[i.cat]?.cls||''}">${BOX_CATS[i.cat]?.label||i.cat}</span>
+        </div>
+        <div class="en">${i.en}</div>
+        <p>${i.desc}</p>
+        <div class="code-pill">${i.code.replace(/\n/g,'<br>')}</div>
+        <div class="prompt-box"><em>💬 Vibe Coding プロンプト例</em>${i.prompt}</div>
+        <div class="related">${i.related.map(r=>`<span class="rtag">${r}</span>`).join("")}</div>
+      </div>
+    </div>`).join("");
+}
+
+/* ─── TAB SWITCH ─────────────────────────────────────── */
+function switchTab(name, btn) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("panel-" + name).classList.add("active");
+}
+
+/* ─── INIT ───────────────────────────────────────────── */
+initTermFilters();
+renderTerms();
+initUIFilters();
+renderUI();
+initBoxFilters();
+renderBox();
+</script>
+</body>
+</html>
